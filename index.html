@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة التعليم السودانية - الصف الثاني متوسط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --accent: #d97706;
+      --border: #e2e8f0;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-light: #134e4a;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: 0.2s; }
+    header {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff; padding: 1.5rem 1rem; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0 0 0.4rem; font-size: 1.7rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .toolbar {
+      max-width: 1100px; margin: 1rem auto; padding: 0 1rem;
+      display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: space-between;
+    }
+    input[type="search"] {
+      flex: 1; min-width: 240px; padding: 0.65rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.95rem;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; padding: 0.6rem 1rem;
+      font-weight: 700; transition: 0.15s;
+    }
+    .btn-theme { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .container {
+      max-width: 1100px; margin: 0 auto 3rem; padding: 0 1rem;
+      display: grid; grid-template-columns: 290px 1fr; gap: 1.25rem;
+    }
+    @media (max-width: 800px) { .container { grid-template-columns: 1fr; } }
+    .sidebar { background: var(--card); border-radius: 14px; padding: 1rem; border: 1px solid var(--border); height: fit-content; }
+    .subject-btn {
+      width: 100%; text-align: right; background: transparent; color: var(--text);
+      padding: 0.75rem; margin-bottom: 0.4rem; border-radius: 10px; display: flex; justify-content: space-between;
+    }
+    .subject-btn.active, .subject-btn:hover { background: var(--primary-light); color: var(--primary); }
+    .main-card { background: var(--card); border-radius: 14px; padding: 1.5rem; border: 1px solid var(--border); }
+    .unit-box { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+    .unit-title { font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; font-size: 1.1rem; }
+    .lesson-pill {
+      display: inline-block; background: var(--bg); border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem; border-radius: 8px; margin: 0.25rem; font-size: 0.9rem; cursor: pointer;
+    }
+    .lesson-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .lesson-detail {
+      margin-top: 1rem; padding: 1.2rem; border-radius: 12px;
+      background: var(--bg); border-right: 4px solid var(--primary);
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: right; margin: 0.4rem 0;
+      padding: 0.65rem 1rem; background: var(--card); border: 1px solid var(--border); color: var(--text);
+    }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>بوابة التعليم السودانية — الصف الثاني متوسط</h1>
+    <p>المنهج السوداني المعتمد • مقسم وحدة وحدة ودرس درس مع ملخصات واختبارات تفاعلية</p>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="searchBox" placeholder="ابحث عن مادة، وحدة، أو درس (مثال: الفونج، كندا، إكسيل)..." />
+    <button class="btn-theme" onclick="document.body.classList.toggle('dark')">تبديل الوضع الليلي / النهاري</button>
+  </div>
+
+  <div class="container">
+    <aside class="sidebar" id="subjectList"></aside>
+    <main class="main-card" id="contentArea"></main>
+  </div>
+
+  <script>
+    const curriculum = [
+      {
+        name: "الرياضيات",
+        units: [
+          { title: "الوحدة الأولى: مجموعة الأعداد الحقيقية", lessons: [
+            { title: "الأعداد النسبية وغير النسبية", summary: "العدد النسبي يكتب في صورة أ/ب حيث ب ≠ 0، أما غير النسبي فتمثيله العشري غير منتهٍ وغير دوري مثل الجذور الصماء.", q: "أي مما يلي عدد غير نسبي؟", opts: ["0.5", "√2", "3/4"], ans: 1 },
+            { title: "خصائص العمليات في الأعداد الحقيقية", summary: "تشمل الإبدال والتجميع والتوزيع ووجود المحايد الجمعي (0) والضربي (1)." }
+          ]},
+          { title: "الوحدة الثانية: النسبة والتناسب", lessons: [
+            { title: "النسبة ومعدل الوحدة", summary: "مقارنة بين كميتين من نفس النوع، ومعدل الوحدة يقارن كمية بوحدة واحدة من كمية أخرى." },
+            { title: "التناسب الطردي والعكسي", summary: "في الطردي تزيد الكميتان معاً بنسبة ثابتة، وفي العكسي زيادة إحداهما تقابلها نقصان الأخرى." }
+          ]},
+          { title: "الوحدة الثالثة: القواطع والمتوسطات", lessons: [
+            { title: "متوسطات المثلث", summary: "القطعة المستقيمة الواصلة من رأس المثلث إلى منتصف الضلع المقابل، وتتقاطع المتوسطات في نقطة واحدة تقسمها بنسبة 2:1 من جهة الرأس." }
+          ]},
+          { title: "الوحدة الرابعة: الحركة", lessons: [
+            { title: "المسافة والسرعة والزمن", summary: "السرعة = المسافة ÷ الزمن، والمسافة = السرعة × الزمن مع مراعاة توحيد الوحدات." }
+          ]},
+          { title: "الوحدة الخامسة: المتباينات", lessons: [
+            { title: "حل المتباينات الخطية", summary: "عند ضرب أو قسمة طرفي المتباينة في عدد سالب تُعكس إشارة التباين." }
+          ]},
+          { title: "الوحدة السادسة: نظريات التباين", lessons: [
+            { title: "متباينة المثلث", summary: "مجموع طولي أي ضلعين في مثلث أكبر من طول الضلع الثالث." }
+          ]},
+          { title: "الوحدة السابعة: الأشكال ثلاثية الأبعاد", lessons: [
+            { title: "المساحة الجانبية والكلية والحجم", summary: "دراسة المنشور والأسطوانة والهرم والمخروط وقوانين الحجم والمساحة." }
+          ]},
+          { title: "الوحدة الثامنة: حساب المثلثات", lessons: [
+            { title: "النسب المثلثية للزاوية الحادة", summary: "الجيب (جا) = المقابل/الوتر، جيب التمام (جتا) = المجاور/الوتر، الظل (ظا) = المقابل/المجاور." }
+          ]}
+        ]
+      },
+      {
+        name: "العلوم الطبيعية",
+        units: [
+          { title: "الوحدة الأولى: طبيعة العلم", lessons: [
+            { title: "خطوات الطريقة العلمية", summary: "تبدأ بالملاحظة وطرح السؤال، ثم صياغة الفرضية، فالتجريب، وتحليل البيانات، والاستنتاج." }
+          ]},
+          { title: "الوحدة الثانية: الشغل والآلات البسيطة", lessons: [
+            { title: "مفهوم الشغل والقدرة", summary: "الشغل = القوة × المسافة المقطوعة في اتجاه القوة، ويُقاس بالجول." },
+            { title: "الروافع والبكرات", summary: "آلات بسيطة تغير مقدار القوة أو اتجاهها لتسهيل أداء الشغل." }
+          ]},
+          { title: "الوحدة الثالثة: تركيب المادة", lessons: [
+            { title: "الذرة والعناصر والمركبات", summary: "تتكون الذرة من نواة (بروتونات موجبة ونيوترونات متعادلة) وإلكترونات سالبة تدور حولها." }
+          ]},
+          { title: "الوحدة الرابعة: الحيوانات الفقارية", lessons: [
+            { title: "طوائف الفقاريات الخمس", summary: "الأسماك، البرمائيات، الزواحف، الطيور، والثدييات وخصائص كل طائفة." }
+          ]},
+          { title: "الوحدة الخامسة: البناء الضوئي والنقل في النباتات", lessons: [
+            { title: "عملية البناء الضوئي", summary: "يصنع النبات غذاءه من ثاني أكسيد الكربون والماء بوجود ضوء الشمس والكلوروفيل وينتج الأكسجين." }
+          ]},
+          { title: "الوحدة السادسة: البيئة", lessons: [
+            { title: "النظام البيئي والسلاسل الغذائية", summary: "تنتقل الطاقة من المنتجات (النباتات) إلى المستهلكات ثم المحللات." }
+          ]}
+        ]
+      },
+      {
+        name: "التاريخ",
+        units: [
+          { title: "الوحدة الأولى: من تاريخ السودان", lessons: [
+            { title: "هجرة العرب ومعاهدة البقط", summary: "عقد عبد الله بن أبي السرح معاهدة البقط مع النوبة عام 31هـ لتنظيم التبادل التجاري والأمن.", q: "متى عُقدت معاهدة البقط بين المسلمين والنوبة؟", opts: ["31 هـ", "92 هـ", "132 هـ"], ans: 0 },
+            { title: "السلطنات الإسلامية (الفونج، تقلي، الفور)", summary: "تأسست سلطنة الفونج (السلطنة الزرقاء) عام 1504م على يد عمارة دنقس وعاصمتها سنار، وسلطنة الفور على يد سليمان سولونج." },
+            { title: "الحكم التركي المصري ومقاومته", summary: "بدأ عام 1821م بقيادة إسماعيل باشا وواجه مقاومة مثل ثورة المك نمر في شندي." }
+          ]},
+          { title: "الوحدة الثانية: الدولة الإسلامية في العهد الأموي", lessons: [
+            { title: "تأسيس الدولة الأموية وأبرز الخلفاء", summary: "أسسها معاوية بن أبي سفيان عام 41هـ واتخذ دمشق عاصمة، وازدهرت في عهد عبد الملك بن مروان والوليد وعمر بن عبد العزيز." }
+          ]},
+          { title: "الوحدة الثالثة: من تاريخ إفريقيا", lessons: [
+            { title: "انتشار الإسلام والممالك الإفريقية", summary: "انتشر الإسلام عبر التجار والدعاة وازدهرت ممالك غانا ومالي وسنغاي." }
+          ]},
+          { title: "الوحدة الرابعة: من تاريخ أوروبا", lessons: [
+            { title: "عصر النهضة والكشوف الجغرافية والثورات", summary: "شملت النهضة الأدبية والفنية، الكشوف الجغرافية، الثورة الصناعية في بريطانيا، والثورة الفرنسية عام 1789م." }
+          ]}
+        ]
+      },
+      {
+        name: "الجغرافيا",
+        units: [
+          { title: "الوحدة الأولى: قارة أمريكا الشمالية", lessons: [
+            { title: "الموقع والتضاريس والمناخ", summary: "ثالث قارات العالم مساحة، تضم جبال روكي غرباً والأبلاش شرقاً والسهول الوسطى ونهر المسيسيبي." },
+            { title: "دراسة دولة كندا", summary: "تقع شمال القارة وعاصمتها أوتاوا، وتشتهر بالغابات الصنوبرية وإنتاج الأخشاب والورق والقمح." }
+          ]},
+          { title: "الوحدة الثانية: قارة أمريكا الجنوبية", lessons: [
+            { title: "مظاهر السطح وحوض الأمازون", summary: "تضم جبال الأنديز غرباً وأوسع حوض نهري في العالم (الأمازون) وغابات السلفا الاستوائية." },
+            { title: "دراسة جمهورية البرازيل", summary: "أكبر دول القارة مساحة وسكاناً، عاصمتها برازيليا، وتتصدر إنتاج البن عالمياً." }
+          ]},
+          { title: "الوحدة الثالثة: قارة أستراليا", lessons: [
+            { title: "الموقع والتضاريس والسكان", summary: "أصغر القارات مساحة، تضم الحاجز المرجاني العظيم ومرتفعات الحاجز الكبير ونهر مري ودارلنج." }
+          ]}
+        ]
+      },
+      {
+        name: "التربية الإسلامية",
+        units: [
+          { title: "الوحدة الأولى: التجويد", lessons: [
+            { title: "أحكام المد والقصر واللين", summary: "ينقسم المد إلى أصلي (طبيعي بمقدار حركتين) وفرعي (بسبب الهمز أو السكون)." }
+          ]},
+          { title: "الوحدة الثانية: القرآن الكريم", lessons: [
+            { title: "التلاوة والحفظ والتفسير", summary: "تفسير السور المقررة واستنباط الهدايات القرآنية والأحكام العملية." }
+          ]},
+          { title: "الوحدة الثالثة: الأحاديث النبوية", lessons: [
+            { title: "الأحاديث المقررة وشرحها", summary: "حفظ الأحاديث النبوية وفهم معاني مفرداتها وتطبيقها في السلوك اليومي." }
+          ]},
+          { title: "الوحدة الرابعة: العقيدة", lessons: [
+            { title: "أركان الإيمان وتوحيد الله", summary: "ترسيخ الإيمان بالله وملائكته وكتبه ورسله واليوم الآخر والقدر." }
+          ]},
+          { title: "الوحدة الخامسة: الفقه", lessons: [
+            { title: "العبادات والمعاملات", summary: "أحكام الطهارة والصلاة والصيام والزكاة وفق المقرر." }
+          ]},
+          { title: "الوحدة السادسة: السيرة النبوية", lessons: [
+            { title: "الدعوة وبناء الدولة في المدينة", summary: "دروس الهجرة النبوية والمؤاخاة والغزوات الكبرى." }
+          ]}
+        ]
+      },
+      {
+        name: "تكنولوجيا المعلومات والاتصالات",
+        units: [
+          { title: "الوحدة الأولى: شبكات التواصل الاجتماعي", lessons: [
+            { title: "المفهوم والأنواع والإيجابيات والسلبيات", summary: "منصات رقمية تتيح التواصل ومشاركة المحتوى الفوري؛ تفيد في التعليم والتواصل وتحتاج وعياً لحماية الخصوصية.", q: "من أبرز مخاطر الاستخدام غير الآمن لشبكات التواصل:", opts: ["تسهيل التعلم", "انتهاك الخصوصية وانتحال الشخصية", "سرعة الوصول للمعلومة"], ans: 1 }
+          ]},
+          { title: "الوحدة الثانية: برنامج مايكروسوفت إكسيل", lessons: [
+            { title: "الجداول الممتدة والخلايا والصيغ", summary: "يتكون المصنف من أوراق عمل مقسمة إلى أعمدة (حروف) وصفوف (أرقام) تتقاطع في خلايا." }
+          ]},
+          { title: "الوحدة الثالثة: الوسائط المتعددة", lessons: [
+            { title: "عناصر الوسائط المتعددة الخمسة", summary: "تدمج بين النص، الصوت، الصورة الثابتة، الفيديو، والرسوم المتحركة في عرض تفاعلي واحد." }
+          ]}
+        ]
+      },
+      {
+        name: "اللغة العربية",
+        units: [
+          { title: "القراءة والأدب والنصوص", lessons: [
+            { title: "نصوص مختارة من الشعر والنثر", summary: "دراسة الفكرة العامة، معاني المفردات، والصور البلاغية في النصوص المقررة." }
+          ]},
+          { title: "قواعد النحو والإملاء", lessons: [
+            { title: "المرفوعات والمنصوبات والمجرورات", summary: "تطبيق قواعد الإعراب، الهمزات، وعلامات الترقيم في الكتابة السليمة." }
+          ]}
+        ]
+      },
+      {
+        name: "اللغة الإنجليزية (SMILE)",
+        units: [
+          { title: "Pupil's Book & Activity Book", lessons: [
+            { title: "Reading, Grammar & Vocabulary", summary: "تطوير مهارات القراءة والاستماع والمحادثة والقواعد الأساسية في سلسلة SMILE للصف الثاني متوسط." }
+          ]}
+        ]
+      },
+      {
+        name: "أساسيات التربية التقنية",
+        units: [
+          { title: "المجالات المهنية الأربعة", lessons: [
+            { title: "الهندسة والزراعة والفندقة والتجارة", summary: "التعرف على مبادئ السلامة المهنية، الأدوات الأساسية، ومهارات العمل المنتج في المجالات الأربعة." }
+          ]}
+        ]
+      }
+    ];
+
+    let activeSub = 0;
+    let activeLesson = null;
+
+    function renderSubjects(filter = "") {
+      const list = document.getElementById("subjectList");
+      list.innerHTML = "";
+      curriculum.forEach((sub, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "subject-btn" + (idx === activeSub ? " active" : "");
+        btn.innerHTML = `<span>${sub.name}</span><span>${sub.units.length} وحدات</span>`;
+        btn.onclick = () => { activeSub = idx; activeLesson = null; renderSubjects(filter); renderContent(filter); };
+        list.appendChild(btn);
+      });
+    }
+
+    function renderContent(filter = "") {
+      const area = document.getElementById("contentArea");
+      const sub = curriculum[activeSub];
+      let html = `<h2>${sub.name}</h2>`;
+
+      sub.units.forEach((u, uIdx) => {
+        const matchedLessons = u.lessons.filter(l =>
+          !filter || l.title.includes(filter) || l.summary.includes(filter) || u.title.includes(filter)
+        );
+        if (!matchedLessons.length && filter) return;
+
+        html += `<div class="unit-box"><div class="unit-title">${u.title}</div><div>`;
+        matchedLessons.forEach((l, lIdx) => {
+          html += `<span class="lesson-pill" onclick="openLesson(${uIdx}, '${l.title.replace(/'/g, "\\'")}')">${l.title}</span>`;
+        });
+        html += `</div></div>`;
+      });
+
+      if (activeLesson) {
+        html += `<div class="lesson-detail">
+          <h3>${activeLesson.title}</h3>
+          <p>${activeLesson.summary}</p>`;
+        if (activeLesson.q) {
+          html += `<hr><strong>اختبر فهمك:</strong><p>${activeLesson.q}</p>`;
+          activeLesson.opts.forEach((opt, i) => {
+            html += `<button class="quiz-opt" onclick="checkAns(this, ${i === activeLesson.ans})">${opt}</button>`;
+          });
+        }
+        html += `</div>`;
+      }
+      area.innerHTML = html;
+    }
+
+    function openLesson(uIdx, title) {
+      const unit = curriculum[activeSub].units[uIdx];
+      activeLesson = unit.lessons.find(l => l.title === title);
+      renderContent(document.getElementById("searchBox").value.trim());
+    }
+
+    function checkAns(btn, isCorrect) {
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+    }
+
+    document.getElementById("searchBox").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        const foundIdx = curriculum.findIndex(s =>
+          s.name.includes(val) || s.units.some(u => u.title.includes(val) || u.lessons.some(l => l.title.includes(val) || l.summary.includes(val)))
+        );
+        if (foundIdx !== -1) activeSub = foundIdx;
+      }
+      renderSubjects(val);
+      renderContent(val);
+    });
+
+    renderSubjects();
+    renderContent();
+  </script>
+</body>
+  </html>
